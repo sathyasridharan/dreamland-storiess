@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dreamland" />
+  <title>Dreamland Stories 🌙</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #0F0524; }
+    body { font-family: 'Lora', Georgia, serif; overflow-x: hidden; }
+
+    #app {
+      min-height: 100dvh;
+      max-width: 430px;
+      margin: 0 auto;
+      background: linear-gradient(160deg, #0F0524 0%, #1A0A3E 40%, #0D1547 70%, #071128 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Stars */
+    #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; max-width: 430px; margin: 0 auto; }
+    .star {
+      position: absolute; border-radius: 50%; background: white; opacity: 0.7;
+      animation: twinkle var(--dur) var(--delay) infinite alternate;
+    }
+
+    /* Moon */
+    #moon {
+      position: fixed; top: -30px; right: calc(50% - 215px); width: 160px; height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FDE68A, #F59E0B, #D97706);
+      box-shadow: 0 0 60px 20px rgba(251,191,36,0.25);
+      opacity: 0.85; pointer-events: none; z-index: 0;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    /* Screens */
+    .screen { position: relative; z-index: 1; min-height: 100dvh; padding: 28px 20px 40px; display: none; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* Animations */
+    @keyframes twinkle { from { opacity: 0.2; transform: scale(0.8); } to { opacity: 1; transform: scale(1.3); } }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pageTurn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+
+    .animate-up { animation: fadeSlideUp 0.4s both; }
+    .animate-up:nth-child(1) { animation-delay: 0s; }
+    .animate-up:nth-child(2) { animation-delay: 0.08s; }
+    .animate-up:nth-child(3) { animation-delay: 0.16s; }
+    .animate-up:nth-child(4) { animation-delay: 0.24s; }
+
+    /* Typography */
+    .title-font { font-family: 'Playfair Display', Georgia, serif; }
+    .body-font { font-family: 'Lora', Georgia, serif; }
+
+    /* Welcome Screen */
+    #screen-welcome { align-items: center; justify-content: center; text-align: center; }
+    .welcome-moon { font-size: 72px; animation: float 4s ease-in-out infinite; margin-bottom: 8px; }
+    .welcome-title { font-family: 'Playfair Display', Georgia, serif; font-size: 2.6rem; font-weight: 700; color: #fff; line-height: 1.2; margin: 16px 0 8px; text-shadow: 0 0 40px rgba(167,139,250,0.8); }
+    .welcome-sub { color: rgba(196,181,253,0.9); font-size: 1.05rem; margin-bottom: 40px; line-height: 1.6; max-width: 280px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #7C3AED, #4F46E5); color: #fff; border: none;
+      border-radius: 100px; padding: 16px 48px; font-size: 1.1rem; font-family: 'Lora', Georgia, serif;
+      font-weight: 600; cursor: pointer; box-shadow: 0 8px 32px rgba(124,58,237,0.5);
+      animation: pulse 2.5s ease-in-out infinite; letter-spacing: 0.02em;
+    }
+    .welcome-hint { color: rgba(196,181,253,0.4); font-size: 0.8rem; margin-top: 32px; }
+
+    /* Step screens */
+    .step-label { color: rgba(196,181,253,0.7); font-size: 0.85rem; text-align: center; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+    .step-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.9rem; color: #fff; text-align: center; margin-bottom: 6px; text-shadow: 0 0 30px rgba(167,139,250,0.6); }
+    .step-sub { color: rgba(196,181,253,0.7); text-align: center; margin-bottom: 28px; font-size: 0.95rem; }
+
+    /* Cards */
+    .card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px; padding: 18px 20px; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 16; width: 100%;
+      backdrop-filter: blur(10px); transition: all 0.2s ease;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2); margin-bottom: 14px;
+      font-family: 'Lora', Georgia, serif;
+    }
+    .card:hover, .card:active { background: rgba(124,58,237,0.2); border-color: rgba(167,139,250,0.4); }
+    .card-emoji { font-size: 40px; flex-shrink: 0; margin-right: 16px; }
+    .card-title { font-family: 'Playfair Display', Georgia, serif; color: #fff; font-size: 1.1rem; font-weight: 600; }
+    .card-desc { color: rgba(196,181,253,0.65); font-size: 0.82rem; margin-top: 2px; }
+    .card-arrow { margin-left: auto; color: rgba(196,181,253,0.4); font-size: 1.2rem; padding-left: 8px; }
+
+    /* Length cards */
+    .length-row { display: flex; gap: 16px; width: 100%; }
+    .length-card {
+      flex: 1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px; padding: 28px 12px; cursor: pointer; text-align: center;
+      backdrop-filter: blur(10px); transition: all 0.2s ease; font-family: 'Lora', Georgia, serif;
+    }
+    .length-card:hover, .length-card:active { background: rgba(124,58,237,0.25); border-color: rgba(167,139,250,0.5); }
+    .length-emoji { font-size: 40px; margin-bottom: 8px; }
+    .length-label { font-family: 'Playfair Display', Georgia, serif; color: #fff; font-size: 1.15rem; font-weight: 700; }
+    .length-mins { color: rgba(196,181,253,0.65); font-size: 0.8rem; margin-top: 4px; }
+
+    /* Custom name input */
+    #custom-name-row { display: none; margin-top: 10px; animation: fadeSlideUp 0.3s both; gap: 10px; }
+    #custom-name-row.visible { display: flex; }
+    #name-input {
+      flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(167,139,250,0.4);
+      border-radius: 12px; padding: 12px 16px; color: #fff; font-size: 1rem;
+      font-family: 'Lora', Georgia, serif; outline: none;
+    }
+    #name-input::placeholder { color: rgba(196,181,253,0.4); }
+    .btn-confirm {
+      background: linear-gradient(135deg, #7C3AED, #4F46E5); border: none;
+      border-radius: 12px; padding: 12px 18px; color: #fff; cursor: pointer; font-size: 1.1rem;
+    }
+
+    /* Generating screen */
+    #screen-generating { align-items: center; justify-content: center; text-align: center; }
+    .gen-spinner { font-size: 72px; animation: spin 3s linear infinite; margin-bottom: 24px; }
+    .gen-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.7rem; color: #fff; margin-bottom: 12px; text-shadow: 0 0 30px rgba(167,139,250,0.8); }
+    .gen-details { color: rgba(196,181,253,0.7); font-size: 0.95rem; line-height: 1.8; }
+    .dots-row { margin-top: 36px; display: flex; gap: 8px; justify-content: center; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(167,139,250,0.6); animation: pulse 1.2s ease-in-out infinite; }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Story screen */
+    #screen-story { padding: 28px 20px 24px; }
+    .story-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .btn-back { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 8px 14px; color: rgba(196,181,253,0.8); cursor: pointer; font-family: 'Lora', Georgia, serif; font-size: 0.82rem; }
+    .page-count { color: rgba(196,181,253,0.5); font-size: 0.82rem; }
+    .story-intro { text-align: center; margin-bottom: 20px; animation: fadeSlideUp 0.5s both; }
+    .story-emoji { font-size: 52px; }
+    .story-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; color: #fff; margin: 10px 0 4px; text-shadow: 0 0 30px rgba(167,139,250,0.7); line-height: 1.3; }
+    .title-divider { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, rgba(167,139,250,0.6), transparent); margin: 10px auto; }
+    .page-card {
+      flex: 1; background: rgba(255,255,255,0.05); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 28px 22px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.3); animation: pageTurn 0.35s ease both;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 260px;
+    }
+    .page-text { color: rgba(230,220,255,0.92); font-size: 1.08rem; line-height: 1.9; white-space: pre-wrap; }
+    .story-end { text-align: center; margin-top: 24px; animation: fadeIn 0.8s 0.3s both; }
+    .story-end-emoji { font-size: 40px; }
+    .story-end-text { font-family: 'Playfair Display', Georgia, serif; color: rgba(196,181,253,0.7); font-size: 0.95rem; margin-top: 8px; }
+    .nav-row { display: flex; gap: 14px; margin-top: 20px; }
+    .btn-prev { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 16px; color: rgba(196,181,253,0.85); cursor: pointer; font-size: 1rem; font-family: 'Lora', Georgia, serif; transition: all 0.2s; }
+    .btn-prev:disabled { background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.2); cursor: default; }
+    .btn-next { flex: 1.5; background: linear-gradient(135deg, #7C3AED, #4F46E5); border: none; border-radius: 16px; padding: 16px; color: #fff; cursor: pointer; font-size: 1rem; font-family: 'Lora', Georgia, serif; font-weight: 600; box-shadow: 0 4px 20px rgba(124,58,237,0.4); }
+    .page-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+    .page-dot { height: 7px; border-radius: 4px; background: rgba(167,139,250,0.3); cursor: pointer; transition: all 0.3s ease; width: 7px; }
+    .page-dot.active { background: #A78BFA; width: 20px; }
+
+    /* Error */
+    #screen-error { align-items: center; justify-content: center; text-align: center; }
+    .error-text { color: #fff; font-size: 1.1rem; margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="stars"></div>
+  <div id="moon"></div>
+
+  <!-- Welcome -->
+  <div id="screen-welcome" class="screen active">
+    <div class="welcome-moon">🌙</div>
+    <h1 class="welcome-title">Dreamland<br>Stories</h1>
+    <p class="welcome-sub">Magical bedtime tales crafted just for your little one ✨</p>
+    <button class="btn-primary" onclick="showScreen('category')">Begin the Magic ✨</button>
+    <p class="welcome-hint">Tap to create a personalised story</p>
+  </div>
+
+  <!-- Category -->
+  <div id="screen-category" class="screen">
+    <p class="step-label">Step 1 of 3</p>
+    <h2 class="step-title">Pick a World</h2>
+    <p class="step-sub">Where shall tonight's adventure take place?</p>
+    <div id="category-list"></div>
+  </div>
+
+  <!-- Hero -->
+  <div id="screen-hero" class="screen">
+    <p class="step-label">Step 2 of 3</p>
+    <h2 class="step-title">Who's the Hero?</h2>
+    <p class="step-sub">Choose the brave soul in tonight's tale</p>
+    <div id="hero-list"></div>
+    <div id="custom-name-row">
+      <input id="name-input" type="text" placeholder="Enter child's name..." />
+      <button class="btn-confirm" onclick="confirmCustomName()">✓</button>
+    </div>
+  </div>
+
+  <!-- Length -->
+  <div id="screen-length" class="screen">
+    <p class="step-label">Step 3 of 3</p>
+    <h2 class="step-title">Story Length</h2>
+    <p class="step-sub" style="margin-bottom:36px">How long until dreamland calls?</p>
+    <div style="display:flex;align-items:center;justify-content:center;flex:1">
+      <div class="length-row">
+        <div class="length-card" onclick="selectLength(4,'2–3 min')">
+          <div class="length-emoji">🌙</div>
+          <div class="length-label">Short</div>
+          <div class="length-mins">2–3 min</div>
+        </div>
+        <div class="length-card" onclick="selectLength(7,'4–5 min')">
+          <div class="length-emoji">⭐</div>
+          <div class="length-label">Medium</div>
+          <div class="length-mins">4–5 min</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generating -->
+  <div id="screen-generating" class="screen">
+    <div class="gen-spinner">✨</div>
+    <h2 class="gen-title" id="gen-title">Weaving your story...</h2>
+    <p class="gen-details" id="gen-details"></p>
+    <div class="dots-row">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  </div>
+
+  <!-- Story -->
+  <div id="screen-story" class="screen">
+    <div class="story-header">
+      <button class="btn-back" onclick="restart()">← New Story</button>
+      <span class="page-count" id="page-count"></span>
+    </div>
+    <div class="story-intro" id="story-intro" style="display:none">
+      <div class="story-emoji" id="story-emoji"></div>
+      <h2 class="story-title" id="story-title"></h2>
+      <div class="title-divider"></div>
+    </div>
+    <div class="page-card" id="page-card">
+      <p class="page-text" id="page-text"></p>
+      <div class="story-end" id="story-end" style="display:none">
+        <div class="story-end-emoji">🌙</div>
+        <p class="story-end-text">Sweet dreams await...</p>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" id="btn-prev" onclick="changePage(-1)" disabled>← Previous</button>
+      <button class="btn-next" id="btn-next" onclick="nextOrRestart()">Next →</button>
+    </div>
+    <div class="page-dots" id="page-dots"></div>
+  </div>
+
+  <!-- Error -->
+  <div id="screen-error" class="screen">
+    <div style="font-size:60px;margin-bottom:20px">😴</div>
+    <p class="error-text">Oops! The story sprites got lost. Try again?</p>
+    <button class="btn-primary" onclick="restart()">Try Again ✨</button>
+  </div>
+</div>
+
+<script>
+  const CATEGORIES = [
+    { id: "space", label: "Space & Stars", emoji: "🌟", desc: "Galaxies, rockets & cosmic adventures" },
+    { id: "ocean", label: "Underwater & Ocean", emoji: "🐚", desc: "Mermaids, fish & deep sea wonders" },
+    { id: "marvel", label: "Marvel & DC Heroes", emoji: "⚡", desc: "Superheroes, villains & epic battles" },
+    { id: "indian", label: "Indian Mythology", emoji: "🪔", desc: "Gods, demons & ancient legends" },
+  ];
+
+  const HEROES = [
+    { id: "custom", label: "My Child", emoji: "🧒", desc: "Enter their name" },
+    { id: "brave_girl", label: "Brave Girl", emoji: "👧", desc: "Fearless adventurer" },
+    { id: "brave_boy", label: "Brave Boy", emoji: "👦", desc: "Daring explorer" },
+    { id: "tiny_wizard", label: "Tiny Wizard", emoji: "🧙", desc: "Magic spellcaster" },
+    { id: "little_dragon", label: "Little Dragon", emoji: "🐉", desc: "Fire-breathing friend" },
+  ];
+
+  let state = { category: null, hero: null, pageCount: 4, pages: [], currentPage: 0 };
+
+  // Generate stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;--dur:${2+Math.random()*3}s;--delay:${Math.random()*4}s`;
+    starsEl.appendChild(s);
+  }
+
+  // Fix moon position for desktop centering
+  function fixMoon() {
+    const app = document.getElementById('app');
+    const rect = app.getBoundingClientRect();
+    document.getElementById('moon').style.right = (window.innerWidth - rect.right) + 'px';
+  }
+  fixMoon(); window.addEventListener('resize', fixMoon);
+
+  // Build category list
+  const catList = document.getElementById('category-list');
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'card animate-up';
+    btn.innerHTML = `<span class="card-emoji">${cat.emoji}</span><div><div class="card-title">${cat.label}</div><div class="card-desc">${cat.desc}</div></div><span class="card-arrow">›</span>`;
+    btn.onclick = () => { state.category = cat; showScreen('hero'); };
+    catList.appendChild(btn);
+  });
+
+  // Build hero list
+  const heroList = document.getElementById('hero-list');
+  HEROES.forEach(hero => {
+    const btn = document.createElement('button');
+    btn.className = 'card animate-up';
+    btn.innerHTML = `<span class="card-emoji">${hero.emoji}</span><div><div class="card-title">${hero.label}</div><div class="card-desc">${hero.desc}</div></div><span class="card-arrow">›</span>`;
+    btn.onclick = () => {
+      if (hero.id === 'custom') {
+        document.getElementById('custom-name-row').classList.add('visible');
+        document.getElementById('name-input').focus();
+      } else {
+        state.hero = hero.label;
+        showScreen('length');
+      }
+    };
+    heroList.appendChild(btn);
+  });
+
+  function confirmCustomName() {
+    const name = document.getElementById('name-input').value.trim();
+    if (name) { state.hero = name; showScreen('length'); }
+  }
+  document.getElementById('name-input').addEventListener('keydown', e => { if (e.key === 'Enter') confirmCustomName(); });
+
+  function selectLength(pages, mins) {
+    state.pageCount = pages;
+    document.getElementById('gen-details').innerHTML = `${state.category.emoji} ${state.category.label}<br>🦸 Hero: ${state.hero}<br>📖 ${mins} read`;
+    showScreen('generating');
+    generateStory();
+  }
+
+  async function generateStory() {
+    try {
+      const res = await fetch('/api/story', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: state.category, hero: state.hero, pageCount: state.pageCount })
+      });
+      const story = await res.json();
+      if (!story.pages) throw new Error('Bad response');
+      state.pages = story.pages;
+      state.currentPage = 0;
+      document.getElementById('story-emoji').textContent = story.emoji || '🌙';
+      document.getElementById('story-title').textContent = story.title;
+      renderPage();
+      showScreen('story');
+    } catch (e) {
+      showScreen('error');
+    }
+  }
+
+  function renderPage() {
+    const p = state.currentPage;
+    const total = state.pages.length;
+    const isLast = p === total - 1;
+
+    document.getElementById('page-count').textContent = `${p + 1} / ${total}`;
+    document.getElementById('story-intro').style.display = p === 0 ? 'block' : 'none';
+
+    // Re-animate page card
+    const card = document.getElementById('page-card');
+    card.style.animation = 'none';
+    card.offsetHeight;
+    card.style.animation = 'pageTurn 0.35s ease both';
+
+    document.getElementById('page-text').textContent = state.pages[p];
+    document.getElementById('story-end').style.display = isLast ? 'block' : 'none';
+    document.getElementById('btn-prev').disabled = p === 0;
+    document.getElementById('btn-next').textContent = isLast ? '✨ New Story' : 'Next →';
+
+    // Dots
+    const dotsEl = document.getElementById('page-dots');
+    dotsEl.innerHTML = '';
+    state.pages.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'page-dot' + (i === p ? ' active' : '');
+      d.onclick = () => { state.currentPage = i; renderPage(); };
+      dotsEl.appendChild(d);
+    });
+  }
+
+  function changePage(dir) {
+    const next = state.currentPage + dir;
+    if (next >= 0 && next < state.pages.length) { state.currentPage = next; renderPage(); }
+  }
+
+  function nextOrRestart() {
+    if (state.currentPage === state.pages.length - 1) restart();
+    else changePage(1);
+  }
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    if (name === 'hero') {
+      document.getElementById('custom-name-row').classList.remove('visible');
+      document.getElementById('name-input').value = '';
+    }
+  }
+
+  function restart() {
+    state = { category: null, hero: null, pageCount: 4, pages: [], currentPage: 0 };
+    showScreen('welcome');
+  }
+
+  // Dot animation interval
+  let dotCount = 1;
+  setInterval(() => {
+    const t = document.getElementById('gen-title');
+    if (t) { dotCount = dotCount >= 3 ? 1 : dotCount + 1; t.textContent = 'Weaving your story' + '.'.repeat(dotCount); }
+  }, 500);
+</script>
+</body>
+</html>
